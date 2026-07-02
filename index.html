@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>技能与判定规则控制台</title>
+    <meta
+      name="description"
+      content="技能与判定规则测试版的角色血量管理、规则速查和技能审核控制台。"
+    />
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-block" aria-label="技能与判定规则控制台">
+          <div class="brand-mark" aria-hidden="true">判</div>
+          <div>
+            <p class="eyebrow">技能与判定规则测试版 · v0.1</p>
+            <h1>跑团技能规则控制台</h1>
+          </div>
+        </div>
+        <nav class="topbar-actions" aria-label="页面导航">
+          <a class="nav-link" href="#rules">规则速查</a>
+          <a class="nav-link" href="#audit">技能审核</a>
+          <button class="text-button subtle" id="resetDemoButton" type="button">
+            重置示例
+          </button>
+        </nav>
+      </header>
+
+      <main class="workspace">
+        <aside class="panel roster-panel" aria-labelledby="rosterTitle">
+          <div class="section-title">
+            <div>
+              <p class="eyebrow">Roster</p>
+              <h2 id="rosterTitle">角色库</h2>
+            </div>
+            <span class="count-pill" id="roleCount">0</span>
+          </div>
+
+          <form class="role-form" id="roleForm">
+            <label class="field wide">
+              <span>角色姓名</span>
+              <input
+                id="newRoleName"
+                name="name"
+                type="text"
+                maxlength="24"
+                placeholder="例如：调查员 A"
+                required
+              />
+            </label>
+
+            <div class="form-grid">
+              <label class="field">
+                <span>分类</span>
+                <select id="newRoleType" name="type">
+                  <option value="player">玩家</option>
+                  <option value="npc">NPC</option>
+                  <option value="boss">Boss</option>
+                </select>
+              </label>
+              <label class="field" id="newRoleMaxWrap">
+                <span>血量上限</span>
+                <input
+                  id="newRoleMaxHp"
+                  name="maxHp"
+                  type="number"
+                  min="1"
+                  max="999"
+                  value="80"
+                />
+              </label>
+            </div>
+
+            <button class="primary-button" type="submit">
+              <span aria-hidden="true">+</span>
+              添加角色
+            </button>
+          </form>
+
+          <div class="metric-strip" aria-label="队伍血量概览">
+            <div>
+              <span>玩家</span>
+              <strong id="playerCount">0</strong>
+            </div>
+            <div>
+              <span>NPC</span>
+              <strong id="npcCount">0</strong>
+            </div>
+            <div>
+              <span>Boss</span>
+              <strong id="bossCount">0</strong>
+            </div>
+          </div>
+
+          <div class="role-list" id="roleList" aria-live="polite"></div>
+        </aside>
+
+        <div class="main-stack">
+          <section class="control-grid">
+            <section class="panel focus-panel" aria-labelledby="settlementTitle">
+              <div class="section-title">
+                <div>
+                  <p class="eyebrow">Settlement</p>
+                  <h2 id="settlementTitle">血量结算台</h2>
+                </div>
+                <label class="field compact">
+                  <span>当前角色</span>
+                  <select id="selectedRoleSelect"></select>
+                </label>
+              </div>
+
+              <div class="health-stage">
+                <div class="health-ring" id="healthRing" style="--hp-ratio: 1">
+                  <div class="health-ring-core">
+                    <strong id="selectedHpText">100</strong>
+                    <span id="selectedMaxText">/ 100</span>
+                  </div>
+                </div>
+                <div class="selected-meta">
+                  <span class="type-badge" id="selectedTypeBadge">玩家</span>
+                  <h3 id="selectedName">调查员</h3>
+                  <p id="selectedState">状态稳定</p>
+                  <div class="bar large" aria-hidden="true">
+                    <i id="selectedHpBar" style="width: 100%"></i>
+                  </div>
+                </div>
+              </div>
+
+              <form class="calc-form" id="healthForm">
+                <div class="segmented" aria-label="结算类型">
+                  <label>
+                    <input type="radio" name="operation" value="damage" checked />
+                    <span>伤害</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="operation" value="heal" />
+                    <span>治疗</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="operation" value="set" />
+                    <span>设为</span>
+                  </label>
+                </div>
+
+                <label class="field amount-field">
+                  <span>数值</span>
+                  <input id="healthAmount" type="number" min="0" max="999" value="10" />
+                </label>
+
+                <button class="primary-button" type="submit">结算</button>
+              </form>
+
+              <div class="quick-actions" aria-label="快速血量结算">
+                <button type="button" data-op="damage" data-amount="5">-5</button>
+                <button type="button" data-op="damage" data-amount="10">-10</button>
+                <button type="button" data-op="damage" data-amount="25">-25</button>
+                <button type="button" data-op="heal" data-amount="10">+10</button>
+                <button type="button" data-op="heal" data-amount="25">+25</button>
+                <button type="button" data-op="set" data-amount="0">归零</button>
+              </div>
+            </section>
+
+            <section class="panel log-panel" aria-labelledby="logTitle">
+              <div class="section-title">
+                <div>
+                  <p class="eyebrow">Timeline</p>
+                  <h2 id="logTitle">结算记录</h2>
+                </div>
+                <button class="icon-button" id="clearLogButton" type="button" title="清空记录">
+                  ×
+                </button>
+              </div>
+              <ol class="timeline" id="timeline"></ol>
+            </section>
+          </section>
+
+          <section class="rules-band" id="rules" aria-labelledby="rulesTitle">
+            <div class="section-title flush">
+              <div>
+                <p class="eyebrow">Rules</p>
+                <h2 id="rulesTitle">规则速查</h2>
+              </div>
+              <span class="version-chip">现实时间 CD</span>
+            </div>
+
+            <div class="rule-grid">
+              <article class="rule-card accent-teal">
+                <span>A 类</span>
+                <h3>血条相关技能</h3>
+                <p>攻击、治疗、防御、与血条相关的增益或减益统一归 A 类。</p>
+                <strong>单体攻击 / 治疗每小时累计不超过 100。</strong>
+              </article>
+
+              <article class="rule-card accent-coral">
+                <span>上限</span>
+                <h3>防御与增减益</h3>
+                <p>单条防御技能减免不超过 70；增益 / 减益对单体不超过 50。</p>
+                <strong>群体、长期、免疫、必中需要特殊审核。</strong>
+              </article>
+
+              <article class="rule-card accent-amber">
+                <span>B 类</span>
+                <h3>非血条技能</h3>
+                <p>信息、调查、传送、社交、潜行、开锁、电子设备等归 B 类。</p>
+                <strong>不能直接给最终答案或跳过核心剧情。</strong>
+              </article>
+
+              <article class="rule-card accent-violet">
+                <span>判定</span>
+                <h3>1d6 成功条件</h3>
+                <p>普通 B 类建议 5-6 成功；强力 B 类建议仅 6 成功。</p>
+                <strong>B 类原则上 CD 不低于 1 小时。</strong>
+              </article>
+            </div>
+          </section>
+
+          <section class="panel audit-panel" id="audit" aria-labelledby="auditTitle">
+            <div class="section-title">
+              <div>
+                <p class="eyebrow">Audit</p>
+                <h2 id="auditTitle">技能审核台</h2>
+              </div>
+              <span class="status-pill" id="auditStatus">待判定</span>
+            </div>
+
+            <form class="audit-form" id="auditForm">
+              <label class="field">
+                <span>技能方向</span>
+                <select id="skillDirection">
+                  <option value="attack">攻击</option>
+                  <option value="heal">治疗</option>
+                  <option value="defense">防御</option>
+                  <option value="buff">增益</option>
+                  <option value="debuff">减益</option>
+                  <option value="info">信息</option>
+                  <option value="action">行动</option>
+                  <option value="social">社交</option>
+                  <option value="position">位置 / 特殊</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>数值</span>
+                <input id="skillValue" type="number" min="0" max="999" value="40" />
+              </label>
+
+              <label class="field">
+                <span>CD 小时</span>
+                <input id="skillCd" type="number" min="0" max="72" step="0.5" value="1" />
+              </label>
+
+              <label class="field">
+                <span>对象</span>
+                <select id="skillScope">
+                  <option value="single">单体</option>
+                  <option value="self">自己</option>
+                  <option value="scene">场景</option>
+                  <option value="group">群体</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>持续</span>
+                <select id="skillDuration">
+                  <option value="once">一次判定</option>
+                  <option value="action">一次行动</option>
+                  <option value="round">一个回合</option>
+                  <option value="scene">每场景一次</option>
+                  <option value="long">长期持续</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>B 类强度</span>
+                <select id="skillPower">
+                  <option value="normal">普通</option>
+                  <option value="strong">强力</option>
+                  <option value="weak">弱效果</option>
+                </select>
+              </label>
+            </form>
+
+            <div class="audit-result" id="auditResult" aria-live="polite"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

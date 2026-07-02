@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Skill rules dashboard icon">
+  <rect width="64" height="64" rx="12" fill="#161d1b"/>
+  <path d="M18 17h28v7H18z" fill="#dff2ee"/>
+  <path d="M18 29h20v7H18z" fill="#f6ecd1"/>
+  <path d="M18 41h28v7H18z" fill="#fae7e2"/>
+  <path d="M46 16l7 7-7 7-7-7z" fill="#08746e"/>
+</svg>

@@ -7,9 +7,9 @@ const ROLE_LABELS = {
 };
 
 const ROLE_COLORS = {
-  player: "#08746e",
-  npc: "#af7817",
-  boss: "#d45b48",
+  player: "#8ec4ff",
+  npc: "#d6ddff",
+  boss: "#ff9b8f",
 };
 
 const A_DIRECTIONS = new Set(["attack", "heal", "defense", "buff", "debuff"]);
@@ -180,8 +180,8 @@ function getSelectedRole() {
 
 function getHealthTone(role) {
   const ratio = role.maxHp === 0 ? 0 : role.hp / role.maxHp;
-  if (ratio <= 0.25) return "#d45b48";
-  if (ratio <= 0.55) return "#af7817";
+  if (ratio <= 0.25) return "#ffa6a6";
+  if (ratio <= 0.55) return "#efc77a";
   return ROLE_COLORS[role.type] || ROLE_COLORS.player;
 }
 
